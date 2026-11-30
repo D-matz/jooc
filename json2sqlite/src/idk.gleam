@@ -150,15 +150,37 @@ fn update(package: storage.Package) -> Result(Option(String), String) {
 }
 
 // All packages in the "good" list of already_read.json.
+// and then check packages.gleam.run for newer versions of package
+// note we don't trust the "updated_at" from already_read.json or keep that current
+// as the already_read.json only gets updated when I manually do it from admin page
+// so the shared package type should maybe have optional updated_at: Option(Timestamp) or something
 fn all_packages() -> Result(List(storage.Package), String) {
   use bits <- result.try(fetch(already_read_url))
   use text <- result.try(
     bit_array.to_string(bits)
     |> result.replace_error("already_read.json is not text"),
   )
+  use good <- result.try(
+    json.parse(text, using: {
+      use good <- decode.field("good", decode.list(storage.package_decoder()))
+      decode.success(good)
+    })
+    |> result.map_error(string.inspect),
+  )
+  use latest <- result.try(latest_packages())
+  let by_name = dict.from_list(list.map(latest, fn(p) { #(p.name, p) }))
+  Ok(list.map(good, fn(p) { result.unwrap(dict.get(by_name, p.name), p) }))
+}
+
+fn latest_packages() -> Result(List(storage.Package), String) {
+  use bits <- result.try(fetch("https://packages.gleam.run/api/packages"))
+  use text <- result.try(
+    bit_array.to_string(bits)
+    |> result.replace_error("The api reply is not text"),
+  )
   json.parse(text, using: {
-    use good <- decode.field("good", decode.list(storage.package_decoder()))
-    decode.success(good)
+    use all <- decode.field("data", decode.list(storage.package_decoder()))
+    decode.success(all)
   })
   |> result.map_error(string.inspect)
 }
