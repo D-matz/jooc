@@ -560,12 +560,12 @@ fn search_result_decoder(
     _, _ -> {
       let search = string.lowercase(search_text)
       let acceptable_distance = case string.length(search_text) {
-        n if n <= 4 -> 1
-        n if n <= 9 -> 2
-        n if n <= 13 -> 3
-        n if n <= 20 -> 4
-        n if n <= 50 -> 5
-        _ -> 6
+        n if n <= 6 -> 0
+        n if n <= 10 -> 1
+        n if n <= 14 -> 2
+        n if n <= 20 -> 3
+        n if n <= 50 -> 4
+        _ -> 5
       }
       let matches =
         similar_pkg_names(search_text, [name]) != []
