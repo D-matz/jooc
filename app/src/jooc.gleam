@@ -724,7 +724,7 @@ fn main_view(model: Model, pkg_db: PkgDb) -> Element(Msg) {
                   False -> "/static/jooc/lucy-empty-inside.svg"
                 }
                 h.img([a.src(src), a.style("width", "5%")])
-              })
+              }) |> list.prepend(h.p([],[ h.text("Loading...")]))
             }
             None -> [
               h.button(
