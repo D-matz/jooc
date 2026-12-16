@@ -173,7 +173,8 @@ fn all_packages() -> Result(List(storage.Package), String) {
 }
 
 fn latest_packages() -> Result(List(storage.Package), String) {
-  use bits <- result.try(fetch("https://packages.gleam.run/api/packages"))
+  // use bits <- result.try(fetch("https://packages.gleam.run/api/packages"))
+   use bits <- result.try(fetch("https://gleam-pkgs.grphcrtv.com/api/packages"))
   use text <- result.try(
     bit_array.to_string(bits)
     |> result.replace_error("The api reply is not text"),
